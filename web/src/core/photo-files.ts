@@ -101,7 +101,10 @@ function byExtension(
 }
 
 function byType(mimeType: string, support: PhotoDecodeSupport): PhotoFileKind {
-  const type = mimeType.trim().toLowerCase();
+  const separator = mimeType.indexOf(";");
+  const type = (separator < 0 ? mimeType : mimeType.slice(0, separator))
+    .trim()
+    .toLowerCase();
   if (RAW_TYPES.has(type)) {
     return "raw";
   }

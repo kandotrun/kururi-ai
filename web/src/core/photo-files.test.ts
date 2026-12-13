@@ -104,6 +104,14 @@ describe("classifyPhotoFile", () => {
     expect(classifyPhotoFile("photo", "")).toBe("skip");
   });
 
+  it("reads parameterized MIME types only for extensionless photos", () => {
+    expect(classifyPhotoFile("frame", "IMAGE/JPEG; name=frame")).toBe("image");
+    expect(classifyPhotoFile("scan", "image/dng ; version=1")).toBe("raw");
+    expect(classifyPhotoFile("clip.mov", "image/jpeg; name=clip")).toBe("skip");
+    expect(classifyPhotoFile("frame", "image/heic; name=frame")).toBe("skip");
+    expect(classifyPhotoFile("pic", "text/plain; image/jpeg")).toBe("skip");
+  });
+
   it("trusts a known extension over a misleading MIME type", () => {
     expect(classifyPhotoFile("photo.jpg", "application/octet-stream")).toBe(
       "image",

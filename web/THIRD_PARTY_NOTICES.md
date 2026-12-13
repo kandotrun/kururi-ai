@@ -1,12 +1,10 @@
 # Web demo third-party notices
 
-- ONNX Runtime Web 1.23.2: Microsoft Corporation, MIT. `scripts/copy-assets.mjs`
+- ONNX Runtime Web 1.31.1: Microsoft Corporation, MIT. `scripts/copy-assets.mjs`
   copies the runtime `LICENSE` and the ONNX Runtime `ThirdPartyNotices.txt`
   from the repository's `licenses/onnxruntime/` into the build as
   `ort/onnxruntime-web-LICENSE` and `ort/onnxruntime-ThirdPartyNotices.txt`.
-  That notices file comes from the ONNX Runtime 1.31.0 distribution used by
-  the native CLI; the list for the exact web release is
-  [ThirdPartyNotices.txt at v1.23.2](https://github.com/microsoft/onnxruntime/blob/v1.23.2/ThirdPartyNotices.txt).
+  The file matches [the upstream notices for v1.31.1](https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt).
 - MobileNetV4 Conv Small and Conv Medium derivatives (v2-nano): Apache-2.0.
   Upstream model cards, configs, and provenance are under
   `public/model/upstream-*` and `public/model/provenance.json`; the license
@@ -25,7 +23,7 @@
   cards, configs and provenance (`upstream/convnext-base/`,
   `upstream/convnext-small/`). `scripts/publish-full-model.sh` uploads all of
   them from the release archive.
-- three.js 0.186.1: three.js authors, MIT. The license ships as
+- three.js 0.187.0: three.js authors, MIT. The license ships as
   `public/licenses/three.js-MIT.txt`.
 - Shippori Mincho B1 font: The Shippori Mincho Project Authors
   (https://github.com/fontdasu/ShipporiMincho), SIL Open Font License 1.1,

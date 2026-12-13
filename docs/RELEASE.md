@@ -12,7 +12,7 @@ and stable promotion as separate states.
 - Cascade: ConvNeXt-Small 224 at 0.1 when normalized top-one minus top-two
   probability margin is below `0.033333333`.
 - Every ONNX graph has static batch 4 and recommended views 4.
-- ONNX Runtime: 1.31.0, API 31.
+- ONNX Runtime: v2.0.0 shipped with 1.31.0. Current staging uses 1.32.0 with API 31.
 - Rust runtime: `kururi-native` v2.0.0 with `ort` 2.0.0-rc.15.
 
 ## Required checks

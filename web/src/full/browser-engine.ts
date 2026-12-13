@@ -57,7 +57,7 @@ export async function createBrowserEngine(
   await requireWebGpu();
   const location = self.location.href;
   const baseUrl = folderUrl(request.baseUrl, location);
-  configureOrt(folderUrl(request.wasmBaseUrl, location));
+  await configureOrt(folderUrl(request.wasmBaseUrl, location));
   const storage = cacheStorage();
   const manifestUrl = new URL(MANIFEST, baseUrl).href;
   const loaded = await loadEnsembleManifest(manifestUrl, {

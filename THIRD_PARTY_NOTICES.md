@@ -49,10 +49,11 @@ demo's own notices, including its MobileNetV4 v2-nano derivatives, are in
 
 ## Native runtime
 
-- ONNX Runtime `1.31.0`: Microsoft Corporation, MIT.
+- ONNX Runtime, Microsoft Corporation, MIT. The published v2.0.0 archive
+  uses [1.31.0](https://github.com/microsoft/onnxruntime/blob/v1.31.0/LICENSE).
+  Current staging uses [1.32.0](https://github.com/microsoft/onnxruntime/blob/v1.32.0/LICENSE).
   Include the actual runtime `LICENSE` and `ThirdPartyNotices.txt` from the
   runtime distribution that supplies the shipped shared library.
-  [Upstream license](https://github.com/microsoft/onnxruntime/blob/v1.31.0/LICENSE).
 - `ort` `2.0.0-rc.15`: retain its applicable Apache-2.0/MIT license choice and
   notices from the locked Cargo source.
   [Upstream repository](https://github.com/pykeio/ort/tree/v2.0.0-rc.15).

@@ -2,7 +2,7 @@ import { chromium } from "@playwright/test";
 
 const origin = "http://127.0.0.1:5173";
 const baseUrl = `${origin}/full-local/`;
-const wasmBaseUrl = `${origin}/node_modules/onnxruntime-web/dist/`;
+const wasmBaseUrl = `${origin}/ort/`;
 
 async function scenario(label, launch, init) {
   const browser = await chromium.launch(launch);

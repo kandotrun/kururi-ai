@@ -65,7 +65,7 @@ struct Args {
     )]
     fallback_margin: f32,
     #[arg(
-        help = "ONNX Runtime 1.31 library. Defaults to ORT_DYLIB_PATH or an executable sibling."
+        help = "ONNX Runtime library with API 31. Defaults to ORT_DYLIB_PATH or an executable sibling."
     )]
     #[arg(long)]
     runtime_library: Option<PathBuf>,
@@ -839,7 +839,7 @@ fn main() -> Result<()> {
         });
     ensure!(
         runtime_library.is_file(),
-        "Missing ONNX Runtime 1.31 library {}; use --runtime-library or ORT_DYLIB_PATH",
+        "Missing ONNX Runtime library with API 31 {}; use --runtime-library or ORT_DYLIB_PATH",
         runtime_library.display()
     );
     let env = ort::init_from(&runtime_library)?

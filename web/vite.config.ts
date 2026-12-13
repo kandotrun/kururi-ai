@@ -4,7 +4,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defaultClientConditions, loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { publishedFile, type PublishedFile } from "./src/edge/models";
+import { publishedFile, type PublishedFile } from "./src/edge/models.ts";
 
 const FULL_LOCAL_ROUTE = "/full-local";
 

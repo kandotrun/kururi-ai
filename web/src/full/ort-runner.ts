@@ -11,7 +11,14 @@ const GPU_FAILED = "高精度モデルを GPU に読み込めませんでした"
 const BAD_SIGNATURE = "高精度モデルの入出力が想定と違います";
 const BAD_OUTPUT = "高精度モデルの出力を読み取れませんでした";
 
-export function configureOrt(wasmBaseUrl: string): void {
+export async function configureOrt(wasmBaseUrl: string): Promise<void> {
+  const url = new URL("ort-wasm-simd-threaded.asyncify.wasm.gzip", wasmBaseUrl);
+  const response = await fetch(url);
+  if (!response.ok || !response.body) {
+    throw new Error(GPU_FAILED);
+  }
+  const binary = response.body.pipeThrough(new DecompressionStream("gzip"));
+  ort.env.wasm.wasmBinary = await new Response(binary).arrayBuffer();
   ort.env.wasm.wasmPaths = wasmBaseUrl;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.proxy = false;
