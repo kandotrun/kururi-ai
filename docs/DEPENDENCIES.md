@@ -8,7 +8,7 @@ The CLI lock resolves these versions:
 |---|---:|
 | PyTorch | 2.15.0 |
 | Torchvision | 0.29.2 |
-| timm | 1.0.31 |
+| timm | 1.0.32 |
 | Pillow | 13.0.0 |
 | AnyIO | 4.15.1 |
 | filelock | 4.5.3 |
