@@ -7,7 +7,7 @@ const scratch = process.argv[2];
 const mode = process.argv[3] ?? "all";
 const origin = process.env.ENGINE_ORIGIN ?? "http://127.0.0.1:5173";
 const baseUrl = `${origin}/full-local/`;
-const wasmBaseUrl = process.env.ENGINE_WASM_BASE ?? `${origin}/node_modules/onnxruntime-web/dist/`;
+const wasmBaseUrl = process.env.ENGINE_WASM_BASE ?? `${origin}/ort/`;
 const reference = JSON.parse(await readFile(resolve(scratch, "reference.json"), "utf8"));
 const sources = new Map(reference.sources.map((source) => [source.id, source]));
 
