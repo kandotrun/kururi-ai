@@ -32,6 +32,19 @@ async function serveCommonsLocally(page: Page): Promise<void> {
 
 const headline = (page: Page) => page.getByRole("heading", { level: 1 });
 
+test("the compressed WebGPU runtime fits in static assets and decodes in the browser", async ({ page }) => {
+  await page.goto("/ort/onnxruntime-ThirdPartyNotices.txt");
+  const runtime = await page.evaluate(async () => {
+    const response = await fetch("/ort/ort-wasm-simd-threaded.asyncify.wasm.gzip");
+    if (!response.ok || !response.body) throw new Error("WebGPU runtime missing");
+    const decoded = response.body.pipeThrough(new DecompressionStream("gzip"));
+    const bytes = await new Response(decoded).arrayBuffer();
+    return { valid: WebAssembly.validate(bytes), length: bytes.byteLength };
+  });
+  expect(runtime.valid).toBe(true);
+  expect(runtime.length).toBeGreaterThan(0);
+});
+
 test("lays crooked photos on the desk and straightens all of them", async ({ page }) => {
   const errors = watchErrors(page);
   await serveCommonsLocally(page);

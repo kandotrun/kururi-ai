@@ -2,16 +2,16 @@
 
 ## Current security floor
 
-The CLI lock resolves these minimum security versions:
+The CLI lock resolves these versions:
 
 | Package | Version |
 |---|---:|
-| PyTorch | 2.14.1 |
-| Torchvision | 0.29.1 |
-| timm | 1.0.30 |
+| PyTorch | 2.15.0 |
+| Torchvision | 0.29.2 |
+| timm | 1.0.31 |
 | Pillow | 13.0.0 |
 | AnyIO | 4.15.1 |
-| filelock | 4.2.4 |
+| filelock | 4.5.3 |
 | fsspec | 2026.9.0 |
 | idna | 3.20 |
 | setuptools | 84.2.1 |
@@ -19,7 +19,7 @@ The CLI lock resolves these minimum security versions:
 `cli/pyproject.toml` records lower bounds that prevent known vulnerable
 versions from returning through lock regeneration.
 
-The web package resolves Vite 7.3.7 and ONNX Runtime Web 1.23.2 with zero npm
+The web package resolves Vite 8.4.2 and ONNX Runtime Web 1.31.1 with zero npm
 audit findings. The native runtime lock has no matching RustSec advisories.
 
 ## Automated controls

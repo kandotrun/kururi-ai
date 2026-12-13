@@ -59,7 +59,7 @@ cargo test --locked
 cargo clippy --all-targets --locked -- -D warnings
 ```
 
-At runtime, provide ONNX Runtime 1.31 with API 31. The default search path is a
+At runtime, provide ONNX Runtime 1.32.0 with API 31. The default search path is a
 `libonnxruntime.dylib`, `libonnxruntime.so`, or `onnxruntime.dll` beside the
 executable. `--runtime-library` and `ORT_DYLIB_PATH` override that path.
 

@@ -52,7 +52,7 @@ model's lower accuracy is a deliberate size tradeoff.
 
 ## Runtime
 
-- ONNX Runtime Web 1.23.2, WASM execution provider.
+- ONNX Runtime Web 1.31.1, WASM execution provider.
 - Single-thread WASM in each worker, so the site needs no cross-origin
   isolation. A pool of up to four workers (two on phones and low-memory
   devices) judges several photos at once.

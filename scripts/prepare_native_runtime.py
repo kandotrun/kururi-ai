@@ -25,8 +25,8 @@ def main() -> None:
     binary = args.binary.resolve(strict=True)
     destination = args.destination.resolve()
     distribution = importlib.metadata.distribution("onnxruntime")
-    if distribution.version != "1.31.0":
-        parser.error("Expected the pinned onnxruntime==1.31.0 wheel")
+    if distribution.version != "1.32.0":
+        parser.error("Expected the pinned onnxruntime==1.32.0 wheel")
     capi = Path(distribution.locate_file("onnxruntime/capi"))
     if sys.platform == "darwin":
         matches = list(capi.glob("libonnxruntime.*.dylib"))
