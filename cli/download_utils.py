@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -21,28 +22,33 @@ def download_file(url: str, dest: Path, timeout: int) -> None:
         length_header = response.headers.get("Content-Length")
         total = int(length_header) if length_header is not None else None
         downloaded = 0
-        temp_path = dest.with_suffix(dest.suffix + ".download")
-        with temp_path.open("wb") as f:
-            while True:
-                chunk = response.read(8 * 1024 * 1024)
-                if not chunk:
-                    break
-                f.write(chunk)
-                downloaded += len(chunk)
-                if total:
-                    percent = int(downloaded * 100 / total)
-                    print(
-                        f"downloading {dest.name}: {percent}% ({downloaded}/{total} bytes)",
-                        end="\r",
-                    )
-        if total and downloaded != total:
+        temp_file = tempfile.NamedTemporaryFile(
+            dir=dest.parent, suffix=".download", delete=False
+        )
+        temp_path = Path(temp_file.name)
+        try:
+            with temp_file as f:
+                while True:
+                    chunk = response.read(8 * 1024 * 1024)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    downloaded += len(chunk)
+                    if total:
+                        percent = int(downloaded * 100 / total)
+                        print(
+                            f"downloading {dest.name}: {percent}% ({downloaded}/{total} bytes)",
+                            end="\r",
+                        )
+            if total and downloaded != total:
+                raise RuntimeError(
+                    f"incomplete download: expected {total} bytes, got {downloaded}"
+                )
+            if total:
+                print(f"downloading {dest.name}: 100% ({downloaded}/{total} bytes)")
+            temp_path.replace(dest)
+        finally:
             temp_path.unlink(missing_ok=True)
-            raise RuntimeError(
-                f"incomplete download: expected {total} bytes, got {downloaded}"
-            )
-        if total:
-            print(f"downloading {dest.name}: 100% ({downloaded}/{total} bytes)")
-        temp_path.replace(dest)
 
 
 def ensure_checkpoint(

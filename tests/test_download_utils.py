@@ -59,3 +59,22 @@ def test_ensure_checkpoint_checksum_fail(monkeypatch, tmp_path: Path):
     monkeypatch.setattr("cli.download_utils.urllib.request.urlopen", _urlopen)
     with pytest.raises(RuntimeError):
         ensure_checkpoint(dest, "http://example.com/model.pth", "deadbeef", timeout=5)
+
+
+def test_timeout_removes_partial_download(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class InterruptedResponse(_MockResponse):
+        def read(self, size: int) -> bytes:
+            if self._read_offset:
+                raise TimeoutError("interrupted")
+            return super().read(2)
+
+    monkeypatch.setattr(
+        "cli.download_utils.urllib.request.urlopen",
+        lambda request, timeout: InterruptedResponse(b"model"),
+    )
+    dest = tmp_path / "model.pth"
+    with pytest.raises(RuntimeError, match="Download failed"):
+        ensure_checkpoint(dest, "https://example.com/model.pth", None, timeout=5)
+    assert list(tmp_path.iterdir()) == []
