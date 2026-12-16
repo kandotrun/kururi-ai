@@ -78,3 +78,22 @@ def test_timeout_removes_partial_download(
     with pytest.raises(RuntimeError, match="Download failed"):
         ensure_checkpoint(dest, "https://example.com/model.pth", None, timeout=5)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_short_response_preserves_existing_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from cli.download_utils import download_file
+
+    dest = tmp_path / "model.pth"
+    dest.write_bytes(b"original")
+    response = _MockResponse(b"part")
+    response.headers["Content-Length"] = "9"
+    monkeypatch.setattr(
+        "cli.download_utils.urllib.request.urlopen", lambda request, timeout: response
+    )
+
+    with pytest.raises(RuntimeError, match="expected 9 bytes, got 4"):
+        download_file("https://example.com/model.pth", dest, timeout=5)
+    assert dest.read_bytes() == b"original"
+    assert list(tmp_path.iterdir()) == [dest]
