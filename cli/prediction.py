@@ -43,6 +43,12 @@ def angle_from_class(rotation_class: RotationClass) -> int:
 def list_image_files(root: Path) -> list[Path]:
     if not root.exists():
         raise FileNotFoundError(f"Directory not found: {root}")
-    files = [p for p in root.rglob("*") if p.suffix.lower() in SUPPORTED_EXTENSIONS]
+    if not root.is_dir():
+        raise NotADirectoryError(f"Not a directory: {root}")
+    files = [
+        p
+        for p in root.rglob("*")
+        if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
+    ]
     files.sort()
     return files
