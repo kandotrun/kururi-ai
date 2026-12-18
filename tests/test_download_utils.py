@@ -97,3 +97,24 @@ def test_short_response_preserves_existing_model(
         download_file("https://example.com/model.pth", dest, timeout=5)
     assert dest.read_bytes() == b"original"
     assert list(tmp_path.iterdir()) == [dest]
+
+
+@pytest.mark.parametrize("declared_length", [True, False])
+def test_empty_download_preserves_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, declared_length: bool
+) -> None:
+    from cli.download_utils import download_file
+
+    dest = tmp_path / "model.pth"
+    dest.write_bytes(b"original")
+    response = _MockResponse(b"")
+    if not declared_length:
+        response.headers.clear()
+    monkeypatch.setattr(
+        "cli.download_utils.urllib.request.urlopen", lambda request, timeout: response
+    )
+
+    with pytest.raises(RuntimeError, match="empty download"):
+        download_file("https://example.com/model.pth", dest, timeout=5)
+    assert dest.read_bytes() == b"original"
+    assert list(tmp_path.iterdir()) == [dest]

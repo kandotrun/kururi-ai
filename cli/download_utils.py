@@ -40,7 +40,9 @@ def download_file(url: str, dest: Path, timeout: int) -> None:
                             f"downloading {dest.name}: {percent}% ({downloaded}/{total} bytes)",
                             end="\r",
                         )
-            if total and downloaded != total:
+            if downloaded == 0 and not total:
+                raise RuntimeError("empty download: no model data received")
+            if total is not None and downloaded != total:
                 raise RuntimeError(
                     f"incomplete download: expected {total} bytes, got {downloaded}"
                 )
