@@ -16,11 +16,11 @@ class AutoCrop:
         aspect_ratio = img.width / img.height
         if aspect_ratio > 4 / 3:
             new_width = int(img.height * 4 / 3)
-            left = (img.width - new_width) / 2
+            left = round((img.width - new_width) / 2)
             img = img.crop((left, 0, left + new_width, img.height))
         elif aspect_ratio < 3 / 4:
             new_height = int(img.width * 4 / 3)
-            top = (img.height - new_height) / 2
+            top = round((img.height - new_height) / 2)
             img = img.crop((0, top, img.width, top + new_height))
         return img.resize((self.final_size, self.final_size), Image.BICUBIC)
 
