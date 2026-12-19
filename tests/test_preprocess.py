@@ -11,3 +11,9 @@ def test_prepare_input_shape(tmp_path: Path):
     tensor = prepare_input(img)
     assert tensor.shape == (1, 3, 224, 224)
     assert torch.isfinite(tensor).all()
+
+
+def test_single_pixel_short_edge_preserves_solid_colour() -> None:
+    for size in [(4, 1), (1, 4)]:
+        image = Image.new("RGB", size, color="white")
+        assert torch.all(prepare_input(image) == 1)
