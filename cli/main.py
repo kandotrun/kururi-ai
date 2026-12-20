@@ -82,17 +82,46 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _clean_optional_str(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    return cleaned or None
+
+
 def resolve_checkpoint_args(
     args: argparse.Namespace,
 ) -> tuple[Path, str | None, str | None, int]:
     checkpoint_path = Path(args.checkpoint)
     model_url = (
-        args.checkpoint_url or os.getenv("KURURI_MODEL_URL") or DEFAULT_MODEL_URL
+        _clean_optional_str(args.checkpoint_url)
+        or _clean_optional_str(os.getenv("KURURI_MODEL_URL"))
+        or DEFAULT_MODEL_URL
     )
-    model_sha = args.checkpoint_sha256 or os.getenv("KURURI_MODEL_SHA256")
-    download_timeout = args.download_timeout or int(
-        os.getenv("KURURI_MODEL_TIMEOUT", str(DEFAULT_DOWNLOAD_TIMEOUT))
+    model_sha = _clean_optional_str(args.checkpoint_sha256) or _clean_optional_str(
+        os.getenv("KURURI_MODEL_SHA256")
     )
+    if model_sha is not None:
+        model_sha = model_sha.lower()
+
+    if args.download_timeout is not None:
+        download_timeout = args.download_timeout
+    else:
+        raw_timeout = _clean_optional_str(os.getenv("KURURI_MODEL_TIMEOUT"))
+        if raw_timeout is None:
+            download_timeout = DEFAULT_DOWNLOAD_TIMEOUT
+        else:
+            try:
+                download_timeout = int(raw_timeout)
+            except ValueError as e:
+                raise ValueError(
+                    f"Invalid KURURI_MODEL_TIMEOUT: {raw_timeout!r}. Must be a positive integer."
+                ) from e
+
+    if isinstance(download_timeout, bool) or download_timeout <= 0:
+        raise ValueError(
+            f"Download timeout must be a positive integer, got {download_timeout!r}."
+        )
     return checkpoint_path, model_url, model_sha, download_timeout
 
 

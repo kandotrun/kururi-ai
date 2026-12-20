@@ -59,11 +59,14 @@ def ensure_checkpoint(
     expected_sha256: str | None,
     timeout: int,
 ) -> None:
+    normalized_sha256 = (
+        expected_sha256.strip().lower() if expected_sha256 is not None else None
+    )
     if checkpoint_path.exists():
-        if expected_sha256 is None:
+        if normalized_sha256 is None:
             return
         current_hash = sha256_file(checkpoint_path)
-        if current_hash == expected_sha256:
+        if current_hash == normalized_sha256:
             return
         checkpoint_path.unlink()
     if url is None:
@@ -75,8 +78,8 @@ def ensure_checkpoint(
         download_file(url, checkpoint_path, timeout)
     except (urllib.error.URLError, TimeoutError) as e:
         raise RuntimeError(f"Download failed: {e}") from e
-    if expected_sha256 is not None:
+    if normalized_sha256 is not None:
         downloaded_hash = sha256_file(checkpoint_path)
-        if downloaded_hash != expected_sha256:
+        if downloaded_hash != normalized_sha256:
             checkpoint_path.unlink(missing_ok=True)
             raise RuntimeError("Checksum mismatch after download.")
