@@ -309,6 +309,14 @@ v1の `angle_ccw` は名前が間違っていました。v1の保存処理は、
 - [SECURITY.md](SECURITY.md)：脆弱性を非公開で報告する方法
 - [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)：依存関係の更新方針と監査手順
 
+## Feedback / 要望・不具合報告
+
+不具合報告や機能要望は、人間・AI エージェントのどちらからでも統一窓口へ送れます（個人情報や API キーなどの秘密情報は含めないでください）。
+
+- 仕様・Web 案内: https://kan.2-38.com/feedback
+- AI エージェント向けスキル: https://kan.2-38.com/SKILL.md
+- 公開 MCP: `https://kan.2-38.com/mcp`（`get_feedback_challenge` → `submit_feedback`、`project: "kandotrun/kururi-ai"`）
+
 ## ライセンスとクレジット
 
 - プロジェクトのコードは [MIT](LICENSE) ライセンスです。
