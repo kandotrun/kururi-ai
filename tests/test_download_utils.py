@@ -118,3 +118,23 @@ def test_empty_download_preserves_model(
         download_file("https://example.com/model.pth", dest, timeout=5)
     assert dest.read_bytes() == b"original"
     assert list(tmp_path.iterdir()) == [dest]
+
+
+def test_ensure_checkpoint_accepts_uppercase_and_padded_sha256(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    data = b"hello"
+    expected_hash = (
+        "  2CF24DBA5FB0A30E26E83B2AC5B9E29E1B161E5C1FA7425E73043362938B9824 \n"
+    )
+    dest = tmp_path / "model.pth"
+    dest.write_bytes(data)
+
+    def _unexpected_urlopen(_req: object, timeout: int) -> _MockResponse:
+        raise AssertionError("existing valid checkpoint must not be re-downloaded")
+
+    monkeypatch.setattr(
+        "cli.download_utils.urllib.request.urlopen", _unexpected_urlopen
+    )
+    ensure_checkpoint(dest, "https://example.com/model.pth", expected_hash, timeout=5)
+    assert dest.read_bytes() == data
