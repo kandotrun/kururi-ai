@@ -68,4 +68,29 @@ describe("createLazyPool", () => {
     expect(real.dispose).toHaveBeenCalledOnce();
     expect(lazy.idleCount()).toBe(0);
   });
+
+  it("rejects inference after disposal once the real pool has already arrived", async () => {
+    const real = fakePool();
+    const lazy = createLazyPool(Promise.resolve(real), 2);
+    await lazy.ready;
+    lazy.dispose();
+    await expect(lazy.infer("after-dispose", new Blob(["x"]), 1)).rejects.toThrow(
+      "推論プールは終了しました",
+    );
+    expect(real.infer).not.toHaveBeenCalled();
+    expect(real.dispose).toHaveBeenCalledOnce();
+  });
+
+  it("rejects queued inference if disposed while the real pool resolves", async () => {
+    let resolvePool: (pool: InferencePool) => void = () => {};
+    const lazy = createLazyPool(new Promise((resolve) => (resolvePool = resolve)), 1);
+    const pendingInfer = lazy.infer("queued", new Blob(["x"]), 0);
+    const real = fakePool();
+    resolvePool(real);
+    await Promise.resolve();
+    lazy.dispose();
+    await expect(pendingInfer).rejects.toThrow("推論プールは終了しました");
+    expect(real.infer).not.toHaveBeenCalled();
+    expect(real.dispose).toHaveBeenCalledOnce();
+  });
 });

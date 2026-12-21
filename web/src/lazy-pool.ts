@@ -25,7 +25,13 @@ export function createLazyPool(
       return pool && !disposed ? pool.idleCount() : 0;
     },
     async infer(id: string, blob: Blob, simulated: Quarter): Promise<Prediction> {
+      if (disposed) {
+        throw new Error("推論プールは終了しました");
+      }
       const resolved = await settled;
+      if (disposed) {
+        throw new Error("推論プールは終了しました");
+      }
       return resolved.infer(id, blob, simulated);
     },
     dispose() {
