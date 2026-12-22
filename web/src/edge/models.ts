@@ -120,6 +120,60 @@ function lengthStream(length: number): TransformStream<Uint8Array, Uint8Array> {
   return fixed ? new fixed(length) : new TransformStream<Uint8Array, Uint8Array>();
 }
 
+function opaqueTag(etag: string): string | null {
+  const trimmed = etag.trim();
+  const quoted = trimmed.startsWith("W/") ? trimmed.slice(2) : trimmed;
+  if (quoted.length < 2 || !quoted.startsWith('"') || !quoted.endsWith('"')) {
+    return null;
+  }
+  return quoted.slice(1, -1);
+}
+
+function matchesIfNoneMatch(header: string, etag: string): boolean {
+  const trimmed = header.trim();
+  if (trimmed === "*") {
+    return true;
+  }
+  const target = opaqueTag(etag);
+  if (target === null) {
+    return trimmed === etag;
+  }
+  let index = 0;
+  while (index < trimmed.length) {
+    while (
+      index < trimmed.length &&
+      (trimmed[index] === "," || trimmed[index] === " " || trimmed[index] === "\t")
+    ) {
+      index += 1;
+    }
+    if (index >= trimmed.length) {
+      break;
+    }
+    if (trimmed.startsWith("W/", index)) {
+      index += 2;
+    }
+    if (trimmed[index] !== '"') {
+      return false;
+    }
+    const start = index + 1;
+    const end = trimmed.indexOf('"', start);
+    if (end === -1) {
+      return false;
+    }
+    if (trimmed.slice(start, end) === target) {
+      return true;
+    }
+    index = end + 1;
+    while (index < trimmed.length && (trimmed[index] === " " || trimmed[index] === "\t")) {
+      index += 1;
+    }
+    if (index < trimmed.length && trimmed[index] !== ",") {
+      return false;
+    }
+  }
+  return false;
+}
+
 async function describe(
   bucket: ModelBucket,
   parts: readonly string[],
@@ -132,9 +186,10 @@ async function describe(
       return null;
     }
     size += head.size;
-    tags.push(head.httpEtag.replace(/^"|"$/g, ""));
+    tags.push(head.httpEtag.replace(/^(?:W\/)?"|"$/g, ""));
   }
-  return { size, etag: `"${tags.join("+")}"` };
+  const etag = parts.length === 1 ? heads[0]!.httpEtag : `"${tags.join("+")}"`;
+  return { size, etag };
 }
 
 function joinParts(
@@ -186,11 +241,11 @@ export async function serveModel(
       return notFound();
     }
     const headers = headersFor(file, info.size, info.etag);
+    if (ifNoneMatch !== null && matchesIfNoneMatch(ifNoneMatch, info.etag)) {
+      return new Response(null, { status: 304, headers });
+    }
     if (request.method === "HEAD") {
       return new Response(null, { status: 200, headers });
-    }
-    if (ifNoneMatch === info.etag) {
-      return new Response(null, { status: 304, headers });
     }
     if (parts.length > 1) {
       return new Response(joinParts(bucket, parts, info.size), {
