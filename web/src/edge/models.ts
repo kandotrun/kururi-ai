@@ -139,6 +139,7 @@ function matchesIfNoneMatch(header: string, etag: string): boolean {
     return trimmed === etag;
   }
   let index = 0;
+  let matched = false;
   while (index < trimmed.length) {
     while (
       index < trimmed.length &&
@@ -161,7 +162,7 @@ function matchesIfNoneMatch(header: string, etag: string): boolean {
       return false;
     }
     if (trimmed.slice(start, end) === target) {
-      return true;
+      matched = true;
     }
     index = end + 1;
     while (index < trimmed.length && (trimmed[index] === " " || trimmed[index] === "\t")) {
@@ -171,7 +172,7 @@ function matchesIfNoneMatch(header: string, etag: string): boolean {
       return false;
     }
   }
-  return false;
+  return matched;
 }
 
 async function describe(

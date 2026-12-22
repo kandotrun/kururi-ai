@@ -151,7 +151,15 @@ describe("serveModel", () => {
     expect(headMatch.body).toBeNull();
     expect(store.get).not.toHaveBeenCalled();
 
-    for (const nonMatch of [`w/"${current}"`, `"different"`, `"unterminated`]) {
+    for (const nonMatch of [
+      `w/"${current}"`,
+      `"different"`,
+      `"unterminated`,
+      `"${current}"junk`,
+      `"${current}", "unterminated`,
+      `"${current}", w/"other"`,
+      `"${current}", *`,
+    ]) {
       const response = await serveModel(
         new Request("https://kururi-ai.2-38.com/models/v2.0.0/ensemble.json", {
           headers: { "if-none-match": nonMatch },
