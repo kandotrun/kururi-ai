@@ -121,6 +121,95 @@ describe("serveModel", () => {
     expect(response.body).toBeNull();
   });
 
+  it("matches weak, listed, wildcard, and HEAD If-None-Match validators per RFC 9110", async () => {
+    const store = bucket(files);
+    const current = "etag-v2.0.0/ensemble.json";
+    for (const header of [
+      `W/"${current}"`,
+      `"stale", W/"${current}", "other"`,
+      `"a,b", "${current}"`,
+      " * ",
+    ]) {
+      const response = await serveModel(
+        new Request("https://kururi-ai.2-38.com/models/v2.0.0/ensemble.json", {
+          headers: { "if-none-match": header },
+        }),
+        store,
+      );
+      expect(response.status, header).toBe(304);
+      expect(response.body, header).toBeNull();
+    }
+
+    const headMatch = await serveModel(
+      new Request("https://kururi-ai.2-38.com/models/v2.0.0/ensemble.json", {
+        method: "HEAD",
+        headers: { "if-none-match": `W/"${current}"` },
+      }),
+      store,
+    );
+    expect(headMatch.status).toBe(304);
+    expect(headMatch.body).toBeNull();
+    expect(store.get).not.toHaveBeenCalled();
+
+    for (const nonMatch of [
+      `w/"${current}"`,
+      `"different"`,
+      `"unterminated`,
+      `"${current}"junk`,
+      `"${current}", "unterminated`,
+      `"${current}", w/"other"`,
+      `"${current}", *`,
+    ]) {
+      const response = await serveModel(
+        new Request("https://kururi-ai.2-38.com/models/v2.0.0/ensemble.json", {
+          headers: { "if-none-match": nonMatch },
+        }),
+        bucket(files),
+      );
+      expect(response.status, nonMatch).toBe(200);
+      await response.body?.cancel();
+    }
+  });
+
+  it("normalizes weak R2 part ETags when composing a multi-part ETag", async () => {
+    const weakBucket: ModelBucket = {
+      get: vi.fn(async (key: string) => {
+        const text = files[key as keyof typeof files];
+        if (text === undefined) {
+          return null;
+        }
+        const bytes = new TextEncoder().encode(text);
+        return {
+          body: new Blob([bytes]).stream(),
+          size: bytes.byteLength,
+          httpEtag: `W/"weak-${key}"`,
+        };
+      }),
+      head: vi.fn(async (key: string) => {
+        const text = files[key as keyof typeof files];
+        return text === undefined
+          ? null
+          : { size: new TextEncoder().encode(text).byteLength, httpEtag: `W/"weak-${key}"` };
+      }),
+    };
+    const expectedEtag =
+      "\"weak-v2.0.0/convnext-base-224.onnx.data.part0+weak-v2.0.0/convnext-base-224.onnx.data.part1\"";
+    const head = await serveModel(
+      new Request("https://kururi-ai.2-38.com/models/v2.0.0/convnext-base-224.onnx.data", { method: "HEAD" }),
+      weakBucket,
+    );
+    expect(head.status).toBe(200);
+    expect(head.headers.get("etag")).toBe(expectedEtag);
+
+    const conditional = await serveModel(
+      new Request("https://kururi-ai.2-38.com/models/v2.0.0/convnext-base-224.onnx.data", {
+        headers: { "if-none-match": `W/${expectedEtag}` },
+      }),
+      weakBucket,
+    );
+    expect(conditional.status).toBe(304);
+  });
+
   it("refuses keys outside the published ensemble", async () => {
     const store = bucket(files);
     for (const path of [
